@@ -1,0 +1,141 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: krittaprot/fullstack-finance-agent
+    source: https://github.com/krittaprot/fullstack-finance-agent
+    branch: main
+    commit: "2055bc85"
+    scope: [finance_agent/agent.py, finance_agent/prompts.py, finance_agent/tools.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:56:30Z'
+    url: https://a2as.org/certified/agents/krittaprot/fullstack-finance-agent
+  signatures:
+    digest: sha256:ehnCDGDpaAJs3evkKHJ8yWF6pF2y3YcbIM7AYA2elyg
+    key: ed25519:KCr1-KM9J67zxTz-wqkuwQBM_ZTNkgxW-yrfLtdX2eQ
+    sig: ed25519:9oUKyzD7uTF_5bkCgn6FI3TNeV-cf_dNl1IuSnNOuJR12F2fDbQAv7VawdesndgqHcgX-nizOL7ICsRt4y5HDg
+
+agents:
+  root_agent:
+    type: instance
+    models: [gpt-4.1-nano]
+    tools: [adk_tavily_tool]
+    params:
+      name: root_agent
+      instruction: return_instructions_finance()
+
+models:
+  gpt-4.1-nano:
+    type: literal
+    agents: [root_agent]
+    params:
+      alias: [openrouter/openai/gpt-4.1-nano]
+
+tools:
+  adk_tavily_tool:
+    type: function
+    agents: [root_agent]
+
+imports:
+  agent: agent
+  AgentTool: google.adk.tools.agent_tool.AgentTool
+  datetime: datetime.datetime
+  json: json
+  LangchainTool: google.adk.tools.langchain_tool.LangchainTool
+  LiteLlm: google.adk.models.lite_llm.LiteLlm
+  litellm: litellm
+  LlmAgent: google.adk.agents.LlmAgent
+  load_dotenv: dotenv.load_dotenv
+  os: os
+  return_instructions_finance: prompts.return_instructions_finance
+  TavilySearchResults: langchain_community.tools.TavilySearchResults
+  yf: yfinance
+  YFinanceTools: tools.YFinanceTools
+
+functions:
+  __init__:
+    type: sync
+    module: finance_agent.tools
+    args: [self, stock_price, company_info, historical_prices, stock_fundamentals, company_news, income_statements, key_financial_ratios,
+      analyst_recommendations, technical_indicators]
+  __iter__:
+    type: sync
+    module: finance_agent.tools
+    args: [self]
+  get_analyst_recommendations:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_company_info:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_company_news:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol, num_stories]
+    params:
+      returns: str
+  get_current_stock_price:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_historical_stock_prices:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol, period, interval]
+    params:
+      returns: str
+  get_income_statements:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_key_financial_ratios:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_stock_fundamentals:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol]
+    params:
+      returns: str
+  get_technical_indicators:
+    type: sync
+    module: finance_agent.tools
+    args: [self, symbol, period]
+    params:
+      returns: str
+  return_instructions_finance:
+    type: sync
+    module: finance_agent.prompts
+    params:
+      returns: str
+
+variables:
+  OPENROUTER_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [finance_agent.agent]
+  OPENROUTER_BASE_URL:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [finance_agent.agent]
+  TAVILY_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [finance_agent.agent]
